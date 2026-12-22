@@ -5,10 +5,10 @@ name: Build
       - master
 
 # One build at a time: each run pushes a version bump to master. A newer push
-# replaces a waiting run, and the run that starts builds the newest master.
+# cancels the running build, because its version push would be rejected.
 concurrency:
   group: build-master
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -88,5 +88,6 @@ jobs:
           path: |
             build
       - name: Push version update to GitHub
-        run: git push && git push --tags
+        # One atomic push: a cancel cannot push the commit without the tag.
+        run: git push --atomic origin HEAD:master "v$VERSION"
           
