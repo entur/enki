@@ -4,6 +4,12 @@ name: Build
     branches:
       - master
 
+# One build at a time: each run pushes a version bump to master. A newer push
+# replaces a waiting run, and the run that starts builds the newest master.
+concurrency:
+  group: build-master
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The newest master, not the commit that started the run: an earlier
+          # run can have pushed a version commit since.
+          ref: master
           # Deploy key: the ruleset's required checks reject a push with the
           # Actions token. The version commit has [skip ci], so it starts no build.
           ssh-key: ${{ secrets.GIT_SSH_KEY }}
